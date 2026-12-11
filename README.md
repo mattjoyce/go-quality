@@ -18,6 +18,11 @@ The gate runs, in order (cheap → expensive, all steps reported):
 Exit code 0 means merge-grade. Anything else means not done. The summary gives each
 step's time.
 
+The gate runs on the Go version in the module's `go` line (`GOTOOLCHAIN=go<x.y.z>`),
+the same one CI's `setup-go` picks, so write a full `x.y.z` there. Raise it when
+govulncheck reports a stdlib advisory fixed in a newer patch. Set `GOTOOLCHAIN`
+yourself to override.
+
 ## Local use (agents run this)
 
 ```bash

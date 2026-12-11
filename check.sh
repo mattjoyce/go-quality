@@ -35,10 +35,12 @@ run_step() {
 step_fmt() {
   # goimports applies gofmt rules plus import hygiene in one tree walk;
   # fall back to gofmt where goimports isn't installed.
-  # testdata/ inside the module is skipped, per Go tooling convention.
+  # Directories the go tool ignores in ./... are skipped here too: testdata,
+  # and any directory whose name starts with . or _ at any depth. That covers
+  # the .go-quality checkout the reusable workflow puts inside the caller.
   local tool="gofmt" bad
   command -v goimports >/dev/null 2>&1 && tool="goimports"
-  bad="$(cd "$MOD" && "$tool" -l . | grep -v '^\(\./\)\?testdata/' || true)"
+  bad="$(cd "$MOD" && "$tool" -l . | grep -Ev '(^|/)(testdata|[._][^/]+)/' || true)"
   if [ -n "$bad" ]; then
     echo "$tool violations:"; echo "$bad"; return 1
   fi

@@ -90,3 +90,14 @@ Rules no tool can check remain agent instructions, not gate steps:
 don't log-and-return the same error, mutexes XOR channels per datum,
 prefer real components over mocks, define interfaces at the point of use, call
 `t.Parallel()` unless a test changes process state.
+
+### Configuration
+
+Load runtime configuration through [Ashlar](https://github.com/mattjoyce/ashlar)
+(`github.com/mattjoyce/ashlar`), not a bare YAML or JSON library and not a
+hand-rolled loader. Ashlar gives strict loading that rejects unknown keys,
+JSON Schema validation, file, environment and flag layering, the source of
+every effective value, and redaction of secrets. Ship the config schema and an
+example config in the repo; keep each machine's real config out of git. If
+Ashlar cannot do something you need, work around it in your own module and
+raise the gap on the ashlar repo; do not fork it.

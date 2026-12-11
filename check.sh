@@ -15,6 +15,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="${GOQUALITY_CONFIG:-$SCRIPT_DIR/.golangci.yml}"
 PATH="$PATH:$(go env GOPATH)/bin"
 
+# Gate on the Go named by the module's go line, as CI's setup-go does, so a
+# newer local Go with unpatched stdlib advisories cannot fail unchanged code
+# and an older one cannot pass it. An explicit GOTOOLCHAIN in the caller wins.
+if [ -z "${GOTOOLCHAIN:-}" ] && [ -f "$MOD/go.mod" ]; then
+  GOVER="$(awk '$1 == "go" { print $2; exit }' "$MOD/go.mod")"
+  case "$GOVER" in
+    *.*.*) export GOTOOLCHAIN="go$GOVER" ;;
+    *)     echo "note: go.mod says go $GOVER, not a full x.y.z; using local Go" ;;
+  esac
+fi
+
 declare -a RESULTS=()
 FAILED=0
 
@@ -87,6 +98,7 @@ step_test() { (cd "$MOD" && go test -race -count=1 -shuffle=on ./...); }
 
 echo "go-quality gate: $MOD"
 echo "config: $CONFIG"
+echo "go: $(go version)"
 
 run_step "format (gofmt/goimports)" step_fmt
 run_step "go vet"                    step_vet
